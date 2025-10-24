@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task Manager — Usability Testing Lab</title><script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "tv49fxxe2t");
+</script>
+
+  <style>
+    /* Simple modern styling (responsive) */
+    :root{ --bg:#f5f7fb; --card:#fff; --accent:#4f46e5; --muted:#6b7280;}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);
+      display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .container{
+      width:100%; max-width:960px; background:var(--card); border-radius:12px;
+      box-shadow:0 8px 30px rgba(36,37,51,0.08); padding:20px; box-sizing:border-box;
+    }
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    header h1{margin:0; font-size:1.25rem}
+    .controls{display:flex; gap:8px; align-items:center}
+    .controls input[type="text"]{
+      padding:10px 12px; border-radius:8px; border:1px solid #e6e9f2; min-width:200px;
+    }
+    .btn{
+      padding:10px 12px; border-radius:8px; border:0; cursor:pointer; background:var(--accent);
+      color:#fff; font-weight:600;
+    }
+    .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(79,70,229,0.12)}
+    .layout{display:grid; grid-template-columns:1fr 320px; gap:18px; margin-top:18px}
+    .card{background:linear-gradient(180deg,#fff, #fbfbff); padding:14px; border-radius:10px; box-shadow:0 2px 8px rgba(17,24,39,0.03)}
+    .list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; max-height:420px; overflow:auto}
+    .task{
+      display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px; border-radius:8px;
+      border:1px solid #f1f3f8; background:#fff;
+    }
+    .task .left{display:flex; gap:12px; align-items:center}
+    .checkbox{width:18px; height:18px; border-radius:6px; border:1px solid #dbe4ff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+    .task.completed{opacity:0.6; text-decoration:line-through}
+    .meta{font-size:0.85rem; color:var(--muted)}
+    .filters{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+    .footer{font-size:0.85rem; color:var(--muted); margin-top:12px}
+    /* Responsive */
+    @media (max-width:820px){
+      .layout{grid-template-columns:1fr; }
+      header{flex-direction:column; align-items:flex-start; gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="main-title">
+    <header>
+      <h1 id="main-title">Task Manager — Usability Testing Lab</h1>
+      <div class="controls" aria-hidden="false">
+        <input id="taskInput" type="text" placeholder="Add a task (e.g., Finish report)" aria-label="Task description" />
+        <button id="addBtn" class="btn">Add</button>
+        <button id="clearBtn" class="btn ghost">Clear Completed</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="Tasks">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <strong>Tasks</strong>
+          <div class="meta" id="count">0 tasks</div>
+        </div>
+
+        <ul id="taskList" class="list" aria-live="polite"></ul>
+
+        <div class="filters">
+          <button class="btn ghost" id="filterAll">All</button>
+          <button class="btn ghost" id="filterActive">Active</button>
+          <button class="btn ghost" id="filterCompleted">Completed</button>
+        </div>
+
+        <div class="footer">
+          Tip: Try adding tasks, completing them, deleting, and using filters. The app records clicks and input behavior for usability testing.
+        </div>
+      </section>
+
+      <aside class="card" aria-label="Controls & Info">
+        <strong>Session Controls</strong>
+        <p class="meta">Use these to simulate different user behaviors.</p>
+
+        <div style="margin-top:10px; display:flex; gap:8px; flex-direction:column">
+          <button class="btn" id="demoQuick">Demo: Quick add (5 tasks)</button>
+          <button class="btn ghost" id="demoSlow">Demo: Slow explore</button>
+          <button class="btn ghost" id="exportBtn">Export tasks (console)</button>
+        </div>
+
+        <hr style="margin:12px 0"/>
+
+        <strong>Accessibility</strong>
+        <p class="meta">This app tracks button clicks, form input, and scroll; try keyboard navigation too (Tab, Enter).</p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Simple Task Manager logic (no backend)
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const countLabel = document.getElementById('count');
+    const clearBtn = document.getElementById('clearBtn');
+    const filterAll = document.getElementById('filterAll');
+    const filterActive = document.getElementById('filterActive');
+    const filterCompleted = document.getElementById('filterCompleted');
+    const demoQuick = document.getElementById('demoQuick');
+    const demoSlow = document.getElementById('demoSlow');
+    const exportBtn = document.getElementById('exportBtn');
+
+    let tasks = [];
+    let filter = 'all';
+
+    function save() {
+      localStorage.setItem('usability.tasks', JSON.stringify(tasks));
+    }
+    function load(){ tasks = JSON.parse(localStorage.getItem('usability.tasks') || '[]'); render(); }
+
+    function render(){
+      taskList.innerHTML = '';
+      const filtered = tasks.filter(t => filter === 'all' ? true : filter === 'active' ? !t.done : t.done);
+      filtered.forEach(t => {
+        const li = document.createElement('li');
+        li.className = 'task' + (t.done ? ' completed' : '');
+        li.setAttribute('data-id', t.id);
+        li.innerHTML = `
+          <div class="left">
+            <div class="checkbox" role="button" tabindex="0" aria-pressed="${t.done}">${t.done ? '✓' : ''}</div>
+            <div>
+              <div class="title">${escapeHtml(t.text)}</div>
+              <div class="meta">${new Date(t.created).toLocaleString()}</div>
+            </div>
+          </div>
+          <div>
+            <button class="btn ghost btn-delete" aria-label="Delete task">Delete</button>
+          </div>
+        `;
+        // events
+        li.querySelector('.checkbox').addEventListener('click', () => toggleDone(t.id));
+        li.querySelector('.checkbox').addEventListener('keydown', e => { if(e.key === 'Enter') toggleDone(t.id); });
+        li.querySelector('.btn-delete').addEventListener('click', () => deleteTask(t.id));
+        taskList.appendChild(li);
+      });
+      countLabel.textContent = `${tasks.length} task${tasks.length !== 1 ? 's' : ''}`;
+    }
+
+    function addTask(text){
+      if(!text || !text.trim()) { flashInput(); return; }
+      const item = { id: Date.now().toString(36), text:text.trim(), done:false, created: Date.now() };
+      tasks.unshift(item);
+      save(); render();
+      // Simulate analytics event for testing (custom data attribute)
+      console.log('usability:event','addTask', item);
+    }
+
+    function toggleDone(id){
+      tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+      save(); render();
+      console.log('usability:event','toggleDone', id);
+    }
+    function deleteTask(id){
+      tasks = tasks.filter(t => t.id !== id);
+      save(); render();
+      console.log('usability:event','delete', id);
+    }
+    function clearCompleted(){
+      tasks = tasks.filter(t => !t.done);
+      save(); render();
+    }
+
+    // simple helpers
+    function escapeHtml(str){ return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+    function flashInput(){ taskInput.style.outline = '2px solid rgba(79,70,229,0.25)'; setTimeout(()=>taskInput.style.outline='none',350); }
+
+    // filters
+    filterAll.addEventListener('click', ()=>{ filter = 'all'; render(); });
+    filterActive.addEventListener('click', ()=>{ filter = 'active'; render(); });
+    filterCompleted.addEventListener('click', ()=>{ filter = 'completed'; render(); });
+
+    // UI interactions
+    addBtn.addEventListener('click', ()=>{ addTask(taskInput.value); taskInput.value=''; taskInput.focus(); });
+    taskInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ addTask(taskInput.value); taskInput.value=''; } });
+
+    clearBtn.addEventListener('click', clearCompleted);
+    exportBtn.addEventListener('click', ()=> console.table(tasks));
+
+    demoQuick.addEventListener('click', ()=>{
+      // simulate quick: add 5 tasks and mark first as done
+      ['Buy groceries','Reply to email','Finish lab','Call Karim','Plan study'].forEach((t,i)=> setTimeout(()=>{ addTask(t); }, i*180));
+      setTimeout(()=>{ if(tasks[0]) toggleDone(tasks[0].id); }, 1200);
+    });
+
+    demoSlow.addEventListener('click', async ()=>{
+      // simulate slow exploration: add, hover, click filters
+      addTask('Read documentation');
+      await wait(600);
+      addTask('Sketch UI');
+      await wait(1200);
+      filter = 'all'; render(); // user explores filters slowly
+      await wait(700);
+      filter = 'active'; render();
+      await wait(1000);
+      filter = 'completed'; render();
+    });
+
+    function wait(ms){ return new Promise(resolve=>setTimeout(resolve, ms)); }
+
+    // initial load
+    load();
+    // expose for testing
+    window.__usabilityTasks = { addTask, toggleDone, deleteTask, tasks, save, load };
+
+    // record some custom interactions for console visibility
+    document.addEventListener('click', (e)=>{
+      // Add data attribute for researchers, Clarity will capture actual clicks anyway
+      // console.log('click', e.target.tagName, e.target.className);
+    });
+  </script>
+</body>
+</html>
